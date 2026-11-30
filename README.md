@@ -31,23 +31,41 @@ Die Daten werden dauerhaft gespeichert und ausgewertet. Mehrere Accounts werden 
 ## Architektur
 
 - **Backend**: Spring Boot (Java), REST-API mit JSON
-- **Frontend**: Vue.js, eigenes Repository (ab Milestone 2)
-- **Datenbank**: PostgreSQL (ab Milestone 4)
+- **Frontend**: Vue.js, eigenes Repository
+- **Datenbank**: PostgreSQL
 
-## Stand Milestone 1
+## Stand
 
-- Spring-Boot-Backend mit Entity `WorkoutEntry` (id, date, exercise, weight, reps)
-- `GET /workouts` liefert eine Liste von Beispiel-Workouts als JSON
+- Spring-Boot-Backend mit Entity `WorkoutEntry` (id, date, exercise, weightKg, reps), gespeichert in PostgreSQL (Spring Data JPA, Hibernate)
+- `GET /workouts` liefert die neuesten Einträge (höchstens 500), `POST /workouts` legt einen Eintrag an (mit Validierung)
+- Läuft auf Render (Docker), Frontend: https://github.com/999cronix/fitness-tracker-frontend
+
+## Datenbank
+
+Die Zugangsdaten stehen nicht im Code, sondern kommen aus Umgebungsvariablen (siehe `src/main/resources/application.properties`):
+
+| Variable | Bedeutung |
+|---|---|
+| `DB_URL` | `jdbc:postgresql://<hostname>:5432/<datenbank>` (ohne Benutzer und Passwort) |
+| `DB_USER` | Datenbank-Benutzer |
+| `DB_PASSWORD` | Passwort |
+
+Es gibt keine Standardwerte. Fehlt eine Variable, startet die Anwendung nicht. So landen die Einträge nie still in einer Datenbank im Arbeitsspeicher. Auf Render setzt man die Variablen im Backend-Service unter „Environment". Die Tests laufen gegen eine H2-Datenbank im Arbeitsspeicher, die `build.gradle` für sie setzt.
 
 ## Starten
 
-Voraussetzung: Java installiert.
+Voraussetzung: Java 25 und eine PostgreSQL-Datenbank (lokal oder auf Render).
 
     git clone https://github.com/999cronix/fitness-tracker.git
     cd fitness-tracker
+    export DB_URL=jdbc:postgresql://localhost:5432/fitness
+    export DB_USER=<benutzer>
+    export DB_PASSWORD=<passwort>
     ./gradlew bootRun
 
 Danach im Browser öffnen: http://localhost:8080/workouts
+
+Tests: `./gradlew test`
 
 ## Team
 

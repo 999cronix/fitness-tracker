@@ -22,8 +22,7 @@ dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
 	implementation 'org.springframework.boot:spring-boot-starter-validation'
 	runtimeOnly 'org.postgresql:postgresql'
-	// H2 nur lokal und in Tests, nicht in der ausgelieferten jar
-	developmentOnly 'com.h2database:h2'
+	// H2 nur fuer die Tests (Datenbank im Arbeitsspeicher), nicht in der ausgelieferten jar
 	testRuntimeOnly 'com.h2database:h2'
 	testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
 	testImplementation 'org.springframework.boot:spring-boot-starter-data-jpa-test'
@@ -32,6 +31,10 @@ dependencies {
 
 tasks.named('test') {
 	useJUnitPlatform()
+	// Die Tests laufen gegen H2 und nie gegen die echte Datenbank. Die Werte ersetzen DB_URL, DB_USER, DB_PASSWORD.
+	environment 'DB_URL', 'jdbc:h2:mem:fitnesstest;DB_CLOSE_DELAY=-1'
+	environment 'DB_USER', 'sa'
+	environment 'DB_PASSWORD', 'test'
 }
 
 tasks.withType(JavaCompile).configureEach {
