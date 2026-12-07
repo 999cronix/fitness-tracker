@@ -22,7 +22,7 @@ Die Daten werden dauerhaft gespeichert und ausgewertet. Mehrere Accounts werden 
 
 | Bereich | Inhalt | Status |
 |---|---|---|
-| Workouts | Einträge anlegen und anzeigen | Milestone 1: Datenmodell und GET-Endpunkt |
+| Workouts | Einträge anlegen, anzeigen und löschen | umgesetzt: `GET`, `POST` und `DELETE /workouts` |
 | Tracking und Berechnung | Progress, nächste Übung, Kalorien per Formel | geplant |
 | Accounts | Mehrere Nutzer, Anmeldung | geplant |
 | App-Anbindung | Daten aus Fitness- und Ernährungs-Apps über APIs (z. B. Strava, Whoop, YAZIO), sofern ein Zugang verfügbar ist | geplant |
@@ -38,6 +38,8 @@ Die Daten werden dauerhaft gespeichert und ausgewertet. Mehrere Accounts werden 
 
 - Spring-Boot-Backend mit Entity `WorkoutEntry` (id, date, exercise, weightKg, reps), gespeichert in PostgreSQL (Spring Data JPA, Hibernate)
 - `GET /workouts` liefert die neuesten Einträge (höchstens 500), `POST /workouts` legt einen Eintrag an (mit Validierung)
+- `DELETE /workouts/{id}` löscht einen Eintrag: Antwort 204 ohne Inhalt, oder 404, wenn es die id nicht gibt
+- CORS erlaubt dem Frontend `GET`, `POST` und `DELETE`; die erlaubten Adressen kommen aus der Umgebungsvariable `ALLOWED_ORIGINS` (lokal `http://localhost:5173`)
 - Läuft auf Render (Docker), Frontend: https://github.com/999cronix/fitness-tracker-frontend
 
 ## Datenbank
