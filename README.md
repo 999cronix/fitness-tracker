@@ -22,50 +22,96 @@ Die Daten werden dauerhaft gespeichert und ausgewertet. Mehrere Accounts werden 
 
 | Bereich | Inhalt | Status |
 |---|---|---|
-| Workouts | Einträge anlegen, anzeigen und löschen | umgesetzt: `GET`, `POST` und `DELETE /workouts` |
+| Accounts | Anmeldung mit Okta, jeder Nutzer sieht nur seine eigenen Daten | Backend umgesetzt, Frontend folgt |
+| Trainings | Einheiten mit mehreren Sätzen anlegen, anzeigen, bearbeiten und löschen | Backend umgesetzt, Frontend folgt |
+| Übungskatalog | Standardübungen für alle, eigene Übungen anlegen und löschen | Backend umgesetzt, Frontend folgt |
 | Tracking und Berechnung | Progress, nächste Übung, Kalorien per Formel | geplant |
-| Accounts | Mehrere Nutzer, Anmeldung | geplant |
 | App-Anbindung | Daten aus Fitness- und Ernährungs-Apps über APIs (z. B. Strava, Whoop, YAZIO), sofern ein Zugang verfügbar ist | geplant |
 | KI-Hinweise | Prüfung der Ergebnisse, Hinweise anhand von Prompts und Knowledge | geplant |
 
 ## Architektur
 
 - **Backend**: Spring Boot (Java), REST-API mit JSON
-- **Frontend**: Vue.js, eigenes Repository
-- **Datenbank**: PostgreSQL
+- **Frontend**: Vue.js, eigenes Repository: https://github.com/999cronix/fitness-tracker-frontend
+- **Datenbank**: PostgreSQL, Schema über Flyway-Migrationen
+- **Login**: Okta. Das Backend speichert keine Passwörter, es prüft nur das Token, das Okta ausstellt.
 
-## Stand
+Der Code ist nach Themen in Pakete aufgeteilt. In jedem Paket nimmt der Controller die Anfrage an, der Service enthält die Regeln (z. B. wem etwas gehört), das Repository spricht mit der Datenbank.
 
-- Spring-Boot-Backend mit Entity `WorkoutEntry` (id, date, exercise, weightKg, reps), gespeichert in PostgreSQL (Spring Data JPA, Hibernate)
-- `GET /workouts` liefert die neuesten Einträge (höchstens 500), `POST /workouts` legt einen Eintrag an (mit Validierung)
-- `DELETE /workouts/{id}` löscht einen Eintrag: Antwort 204 ohne Inhalt, oder 404, wenn es die id nicht gibt
-- CORS erlaubt dem Frontend `GET`, `POST` und `DELETE`; die erlaubten Adressen kommen aus der Umgebungsvariable `ALLOWED_ORIGINS` (lokal `http://localhost:5173`)
-- Läuft auf Render (Docker), Frontend: https://github.com/999cronix/fitness-tracker-frontend
+| Paket | Inhalt |
+|---|---|
+| `config` | Security (Token-Prüfung), CORS, Sicherheits-Header, Grenze für die Body-Größe |
+| `user` | `AppUser`; wird bei der ersten Anfrage mit gültigem Token automatisch angelegt |
+| `exercise` | Übungskatalog |
+| `workout` | Trainingseinheiten (`Workout`) mit Sätzen (`WorkoutSet`) |
 
-## Datenbank
+## Datenmodell
 
-Die Zugangsdaten stehen nicht im Code, sondern kommen aus Umgebungsvariablen (siehe `src/main/resources/application.properties`):
+    AppUser 1──n Workout 1──n WorkoutSet n──1 Exercise
+    AppUser 1──n Exercise   (eigene Übungen; ohne Besitzer = Standardübung)
+
+Die Tabellen legt Flyway mit den Skripten in `src/main/resources/db/migration` an. Hibernate ändert das Schema nicht selbst, es prüft beim Start nur, ob es zu den Entities passt (`ddl-auto=validate`). Eine Änderung am Datenmodell braucht deshalb immer ein neues Skript (`V3__...sql`); bestehende Skripte werden nie geändert.
+
+## API
+
+Jede Anfrage braucht den Header `Authorization: Bearer <Token von Okta>`. Ohne gültiges Token antwortet das Backend mit **401**. Fremde Einheiten und Übungen verhalten sich wie nicht vorhandene (**404**).
+
+| Methode | Pfad | Antwort |
+|---|---|---|
+| `GET` | `/workouts` | 200, die neuesten eigenen Einheiten mit Sätzen (höchstens 500) |
+| `POST` | `/workouts` | 201; 400 bei ungültiger Eingabe oder unbekannter Übung; 429 ab 10.000 Einheiten pro Nutzer |
+| `PUT` | `/workouts/{id}` | 200, ersetzt Datum, Notiz und alle Sätze; 404 wenn es nicht die eigene ist |
+| `DELETE` | `/workouts/{id}` | 204; 404 wenn es nicht die eigene ist |
+| `GET` | `/exercises` | 200, Standardübungen und eigene Übungen, alphabetisch |
+| `POST` | `/exercises` | 201; 409 wenn der Name schon vergeben ist; 429 ab 200 eigenen Übungen |
+| `DELETE` | `/exercises/{id}` | 204; 403 bei Standardübungen; 409 wenn sie noch in einem Training vorkommt |
+
+Beispiel für den Body von `POST` und `PUT /workouts` (die Reihenfolge der Sätze ergibt `setNumber`):
+
+```json
+{
+  "date": "2026-12-07",
+  "note": "Push-Tag",
+  "sets": [
+    { "exerciseId": 1, "weightKg": 60, "reps": 8 },
+    { "exerciseId": 1, "weightKg": 62.5, "reps": 6 }
+  ]
+}
+```
+
+Grenzen: Datum höchstens einen Tag in der Zukunft (Zeitzonen), Notiz bis 500 Zeichen, 1 bis 50 Sätze, Gewicht 0 bis 1000 kg, 1 bis 1000 Wiederholungen. CORS erlaubt `GET`, `POST`, `PUT` und `DELETE` mit den Headern `Authorization` und `Content-Type`, nur von den Adressen in `ALLOWED_ORIGINS`.
+
+## Umgebungsvariablen
+
+Keine davon steht im Code (siehe `src/main/resources/application.properties`):
 
 | Variable | Bedeutung |
 |---|---|
 | `DB_URL` | `jdbc:postgresql://<hostname>:5432/<datenbank>` (ohne Benutzer und Passwort) |
 | `DB_USER` | Datenbank-Benutzer |
 | `DB_PASSWORD` | Passwort |
+| `AUTH_ISSUER_URI` | Okta-Autorisierungsserver, z. B. `https://<okta-domain>/oauth2/default` |
+| `AUTH_AUDIENCE` | Zielgruppe der Tokens, bei Okta standardmäßig `api://default` |
+| `ALLOWED_ORIGINS` | Erlaubte Frontend-Adressen, kommagetrennt (lokal `http://localhost:5173`) |
 
-Es gibt keine Standardwerte. Fehlt eine Variable, startet die Anwendung nicht. So landen die Einträge nie still in einer Datenbank im Arbeitsspeicher. Auf Render setzt man die Variablen im Backend-Service unter „Environment". Die Tests laufen gegen eine H2-Datenbank im Arbeitsspeicher, die `build.gradle` für sie setzt.
+Außer `ALLOWED_ORIGINS` gibt es keine Standardwerte. Fehlt eine Variable, startet die Anwendung nicht. So landen die Einträge nie still in einer Datenbank im Arbeitsspeicher. Auf Render setzt man die Variablen im Backend-Service unter „Environment“.
+
+Die Tests brauchen weder PostgreSQL noch Okta: Sie laufen gegen H2 im Arbeitsspeicher und schicken gefälschte Tokens (`spring-security-test`). Die Werte dafür setzt `build.gradle`.
 
 ## Starten
 
-Voraussetzung: Java 25 und eine PostgreSQL-Datenbank (lokal oder auf Render).
+Voraussetzung: Java 25, eine PostgreSQL-Datenbank (lokal oder auf Render) und eine Okta-Anwendung.
 
     git clone https://github.com/999cronix/fitness-tracker.git
     cd fitness-tracker
     export DB_URL=jdbc:postgresql://localhost:5432/fitness
     export DB_USER=<benutzer>
     export DB_PASSWORD=<passwort>
+    export AUTH_ISSUER_URI=https://<okta-domain>/oauth2/default
+    export AUTH_AUDIENCE=api://default
     ./gradlew bootRun
 
-Danach im Browser öffnen: http://localhost:8080/workouts
+Die API läuft dann unter http://localhost:8080. Im Browser direkt aufgerufen antwortet sie mit 401, weil das Token fehlt; das Frontend schickt es mit.
 
 Tests: `./gradlew test`
 

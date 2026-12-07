@@ -1,4 +1,4 @@
-package de.htwberlin.fitness_tracker;
+package de.htwberlin.fitness_tracker.config;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -20,7 +20,7 @@ public class RequestSizeLimitFilter extends OncePerRequestFilter {
     static final long MAX_BODY_BYTES = 10_000;
 
     /**
-     * Prueft den Header Content-Length. Ist der Body groesser als erlaubt, geht die Anfrage
+     * Prueft den Header Content-Length und lehnt Anfragen ohne bekannte Laenge ab. Ist der Body groesser als erlaubt, geht die Anfrage
      * nicht weiter, sonst wird sie normal bearbeitet.
      *
      * @param request  die eingehende Anfrage
@@ -32,6 +32,12 @@ public class RequestSizeLimitFilter extends OncePerRequestFilter {
             FilterChain chain) throws ServletException, IOException {
         if (request.getContentLengthLong() > MAX_BODY_BYTES) {
             response.setStatus(413); // 413 = Content Too Large
+            return;
+        }
+        // Ohne Content-Length (Transfer-Encoding: chunked) liesse sich die Grenze umgehen. Browser schicken
+        // bei fetch mit Text-Body immer eine Laenge mit, deshalb werden solche Anfragen abgelehnt.
+        if (request.getHeader("Transfer-Encoding") != null) {
+            response.setStatus(411); // 411 = Length Required
             return;
         }
         chain.doFilter(request, response);
