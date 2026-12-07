@@ -1,0 +1,48 @@
+# CI für das Backend: Bei jedem Push und Pull Request auf main laufen die Tests und der Build der jar.
+# Die Tests nutzen H2 im Arbeitsspeicher (siehe build.gradle), deshalb braucht der Workflow keine Datenbank und keine Secrets.
+name: Backend CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# Nur Lesezugriff auf das Repo, mehr braucht der Workflow nicht
+permissions:
+  contents: read
+
+# Ein neuer Push auf denselben Branch bricht den alten, noch laufenden Durchlauf ab
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Code auschecken
+        uses: actions/checkout@v5
+
+      - name: Java 25 einrichten (wie im Dockerfile)
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Gradle einrichten (mit Cache)
+        uses: gradle/actions/setup-gradle@v5
+
+      - name: Tests ausführen
+        run: ./gradlew test --no-daemon
+
+      - name: jar bauen
+        run: ./gradlew bootJar --no-daemon
+
+      - name: Testberichte hochladen, falls Tests fehlschlagen
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: build/reports/tests/test
