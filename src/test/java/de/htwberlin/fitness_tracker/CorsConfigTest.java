@@ -46,11 +46,11 @@ class CorsConfigTest {
     }
 
     @Test
-    void preflightFuerDeleteWirdAbgelehnt() throws Exception {
+    void preflightFuerDeleteIstErlaubt() throws Exception {
         mockMvc.perform(options("/workouts")
                         .header("Origin", FRONTEND)
                         .header("Access-Control-Request-Method", "DELETE"))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isOk());
     }
 
     @Test

@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 
 import java.time.LocalDate;
 import org.junit.jupiter.api.BeforeEach;
@@ -210,4 +211,22 @@ class WorkoutEntryControllerTest {
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].exercise").value("Deadlift"));
     }
+
+    @Test
+    void deleteEntferntEintragUndGibt204() throws Exception {
+        WorkoutEntry saved = repository.save(
+                new WorkoutEntry(null, LocalDate.of(2026, 10, 5), "Squat", 80, 5));
+
+        mockMvc.perform(delete("/workouts/" + saved.getId()))
+                .andExpect(status().isNoContent());
+
+        assertThat(repository.count()).isZero();
+    }
+
+    @Test
+    void deleteUnbekannteIdGibt404() throws Exception {
+        mockMvc.perform(delete("/workouts/999"))
+                .andExpect(status().isNotFound());
+    }
+
 }
