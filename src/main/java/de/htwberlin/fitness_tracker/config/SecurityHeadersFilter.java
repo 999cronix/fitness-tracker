@@ -1,4 +1,4 @@
-package de.htwberlin.fitness_tracker;
+package de.htwberlin.fitness_tracker.config;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;

@@ -21,11 +21,18 @@ dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-webmvc'
 	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
 	implementation 'org.springframework.boot:spring-boot-starter-validation'
+	// Login: Das Backend prueft die Tokens, die Okta ausstellt (OAuth2 Resource Server mit JWT)
+	implementation 'org.springframework.boot:spring-boot-starter-security-oauth2-resource-server'
+	// Flyway: versionierte SQL-Migrationen in src/main/resources/db/migration
+	implementation 'org.springframework.boot:spring-boot-starter-flyway'
+	runtimeOnly 'org.flywaydb:flyway-database-postgresql'
 	runtimeOnly 'org.postgresql:postgresql'
 	// H2 nur fuer die Tests (Datenbank im Arbeitsspeicher), nicht in der ausgelieferten jar
 	testRuntimeOnly 'com.h2database:h2'
 	testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
 	testImplementation 'org.springframework.boot:spring-boot-starter-data-jpa-test'
+	// jwt() fuer MockMvc: Tests schicken gefaelschte, aber gueltige Tokens, ohne Okta anzusprechen
+	testImplementation 'org.springframework.boot:spring-boot-starter-security-test'
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
@@ -35,12 +42,11 @@ tasks.named('test') {
 	environment 'DB_URL', 'jdbc:h2:mem:fitnesstest;DB_CLOSE_DELAY=-1'
 	environment 'DB_USER', 'sa'
 	environment 'DB_PASSWORD', 'test'
+	// Platzhalter fuer Okta: Die Tests nutzen jwt() und rufen diese Adresse nie auf
+	environment 'AUTH_ISSUER_URI', 'https://login.example.invalid/oauth2/default'
+	environment 'AUTH_AUDIENCE', 'api://fitness-tracker-test'
 }
 
 tasks.withType(JavaCompile).configureEach {
-    options.encoding = 'UTF-8'
-}
-
-tasks.withType(JavaCompile).configureEach {
-    options.encoding = 'UTF-8'
+	options.encoding = 'UTF-8'
 }
