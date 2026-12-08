@@ -17,6 +17,9 @@ public class CurrentUserService {
     /** Laenge der Spalte auth_subject; laengere IDs werden abgelehnt statt abgeschnitten. */
     static final int MAX_SUBJECT_LENGTH = 255;
 
+    /** Claim mit Oktas unveraenderlicher Nutzer-ID (z. B. 00u1abc...). */
+    static final String OKTA_USER_ID_CLAIM = "uid";
+
     private final AppUserRepository repository;
     private final Clock clock;
 
@@ -30,11 +33,19 @@ public class CurrentUserService {
      * @return der Nutzer zu diesem Token, bei Bedarf neu angelegt
      */
     public AppUser resolve(Jwt jwt) {
-        String subject = jwt.getSubject();
+        String subject = userIdOf(jwt);
         if (subject == null || subject.isBlank() || subject.length() > MAX_SUBJECT_LENGTH) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
         }
         return repository.findByAuthSubject(subject).orElseGet(() -> create(subject));
+    }
+
+    /**
+     * Okta schreibt ins Subject die E-Mail-Adresse, die sich aendern kann. Die feste Nutzer-ID steht
+     * im Claim "uid". Fehlt er (andere Anbieter, Tests), gilt das Subject.
+     */
+    private static String userIdOf(Jwt jwt) {
+        return jwt.hasClaim(OKTA_USER_ID_CLAIM) ? jwt.getClaimAsString(OKTA_USER_ID_CLAIM) : jwt.getSubject();
     }
 
     private AppUser create(String subject) {

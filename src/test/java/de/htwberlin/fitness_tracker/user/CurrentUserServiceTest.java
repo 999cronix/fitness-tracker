@@ -61,6 +61,28 @@ class CurrentUserServiceTest {
     }
 
     @Test
+    void oktaUidHatVorrangVorDemSubject() {
+        // Okta schreibt die E-Mail ins Subject; die feste Nutzer-ID steht im Claim "uid"
+        Jwt okta = Jwt.withTokenValue("t").header("alg", "none")
+                .subject("justin@example.test").claim("uid", "00uFESTEID").build();
+        when(repository.findByAuthSubject("00uFESTEID")).thenReturn(Optional.empty());
+        when(repository.saveAndFlush(any())).thenAnswer(call -> call.getArgument(0));
+
+        assertThat(service.resolve(okta).getAuthSubject()).isEqualTo("00uFESTEID");
+        verify(repository, never()).findByAuthSubject("justin@example.test");
+    }
+
+    @Test
+    void leereUidWirdMit401Abgelehnt() {
+        Jwt leer = Jwt.withTokenValue("t").header("alg", "none")
+                .subject("justin@example.test").claim("uid", " ").build();
+
+        assertThatThrownBy(() -> service.resolve(leer))
+                .isInstanceOfSatisfying(ResponseStatusException.class,
+                        e -> assertThat(e.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED));
+    }
+
+    @Test
     void zuLangeNutzerIdWirdMit401Abgelehnt() {
         Jwt zuLang = token("x".repeat(CurrentUserService.MAX_SUBJECT_LENGTH + 1));
 

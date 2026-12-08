@@ -22,7 +22,7 @@ Die Daten werden dauerhaft gespeichert und ausgewertet. Mehrere Accounts werden 
 
 | Bereich | Inhalt | Status |
 |---|---|---|
-| Accounts | Anmeldung mit Okta, jeder Nutzer sieht nur seine eigenen Daten | Backend umgesetzt, Frontend folgt |
+| Accounts | Anmeldung mit Okta, jeder Nutzer sieht nur seine eigenen Daten | Umgesetzt (Branch `feature/accounts-datenmodell`) |
 | Trainings | Einheiten mit mehreren Sätzen anlegen, anzeigen, bearbeiten und löschen | Backend umgesetzt, Frontend folgt |
 | Übungskatalog | Standardübungen für alle, eigene Übungen anlegen und löschen | Backend umgesetzt, Frontend folgt |
 | Tracking und Berechnung | Progress, nächste Übung, Kalorien per Formel | geplant |
@@ -41,7 +41,7 @@ Der Code ist nach Themen in Pakete aufgeteilt. In jedem Paket nimmt der Controll
 | Paket | Inhalt |
 |---|---|
 | `config` | Security (Token-Prüfung), CORS, Sicherheits-Header, Grenze für die Body-Größe |
-| `user` | `AppUser`; wird bei der ersten Anfrage mit gültigem Token automatisch angelegt |
+| `user` | `AppUser`; wird bei der ersten Anfrage mit gültigem Token automatisch angelegt. Erkannt wird der Nutzer an Oktas fester Nutzer-ID (Claim `uid`), nicht an der E-Mail, die sich ändern kann |
 | `exercise` | Übungskatalog |
 | `workout` | Trainingseinheiten (`Workout`) mit Sätzen (`WorkoutSet`) |
 
