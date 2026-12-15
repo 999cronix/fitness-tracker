@@ -74,4 +74,16 @@ class WorkoutLimitTest {
                         .contentType(MediaType.APPLICATION_JSON).content(gueltigeEinheit()))
                 .andExpect(status().isCreated());
     }
+
+    @Test
+    void postIstAbDerGesamtgrenzeFuerAlleMit429Abgelehnt() throws Exception {
+        // Zwei Nutzer fuellen zusammen die ganze Datenbank; ein dritter darf dann nichts mehr anlegen
+        int proNutzer = (int) (WorkoutService.MAX_WORKOUTS_TOTAL / 2);
+        fuelleEinheiten(ALICE, proNutzer);
+        fuelleEinheiten(BOB, proNutzer);
+
+        mockMvc.perform(post("/workouts").with(loggedInAs("carol"))
+                        .contentType(MediaType.APPLICATION_JSON).content(gueltigeEinheit()))
+                .andExpect(status().isTooManyRequests());
+    }
 }

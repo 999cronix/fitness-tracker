@@ -42,10 +42,10 @@ public class CurrentUserService {
 
     /**
      * Okta schreibt ins Subject die E-Mail-Adresse, die sich aendern kann. Die feste Nutzer-ID steht
-     * im Claim "uid". Fehlt er (andere Anbieter, Tests), gilt das Subject.
+     * im Claim "uid". Ohne ihn gibt es kein Konto (401); OktaTokenValidator lehnt solche Tokens schon vorher ab.
      */
     private static String userIdOf(Jwt jwt) {
-        return jwt.hasClaim(OKTA_USER_ID_CLAIM) ? jwt.getClaimAsString(OKTA_USER_ID_CLAIM) : jwt.getSubject();
+        return jwt.getClaimAsString(OKTA_USER_ID_CLAIM);
     }
 
     private AppUser create(String subject) {

@@ -14,9 +14,16 @@ public final class TestSupport {
     private TestSupport() {
     }
 
-    /** Ein gueltiges Token fuer diesen Nutzer. Okta wird dabei nie angesprochen. */
-    public static JwtRequestPostProcessor loggedInAs(String subject) {
-        return jwt().jwt(token -> token.subject(subject));
+    /** Client-ID der Okta-App in den Tests, passend zu AUTH_CLIENT_ID in build.gradle. */
+    public static final String TEST_CLIENT_ID = "0oaTESTCLIENT";
+
+    /**
+     * Ein gueltiges Token fuer diesen Nutzer, aufgebaut wie eines von Okta: feste Nutzer-ID im Claim "uid",
+     * Client-ID im Claim "cid". Okta wird dabei nie angesprochen.
+     */
+    public static JwtRequestPostProcessor loggedInAs(String userId) {
+        return jwt().jwt(token -> token.subject(userId + "@mail.example.test")
+                .claim("uid", userId).claim("cid", TEST_CLIENT_ID));
     }
 
     /** Loescht alle Nutzerdaten. Die Standarduebungen aus der Migration V2 bleiben erhalten. */

@@ -5,6 +5,8 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -13,6 +15,8 @@ import org.springframework.web.filter.OncePerRequestFilter;
  * Ein Trainingseintrag ist nur wenige hundert Zeichen gross. Ohne Grenze koennte jemand
  * riesige Anfragen schicken und den kleinen Server (512 MB RAM) auslasten.
  */
+// Laeuft vor Spring Security, damit auch abgelehnte Anfragen (401) erfasst werden
+@Order(Ordered.HIGHEST_PRECEDENCE + 1)
 @Component
 public class RequestSizeLimitFilter extends OncePerRequestFilter {
 

@@ -28,7 +28,7 @@ class CurrentUserServiceTest {
             new CurrentUserService(repository, Clock.fixed(JETZT, ZoneOffset.UTC));
 
     private static Jwt token(String subject) {
-        return Jwt.withTokenValue("t").header("alg", "none").subject(subject).build();
+        return Jwt.withTokenValue("t").header("alg", "none").subject("e-mail").claim("uid", subject).build();
     }
 
     @Test
@@ -70,6 +70,17 @@ class CurrentUserServiceTest {
 
         assertThat(service.resolve(okta).getAuthSubject()).isEqualTo("00uFESTEID");
         verify(repository, never()).findByAuthSubject("justin@example.test");
+    }
+
+    @Test
+    void tokenOhneUidWirdMit401Abgelehnt() {
+        // Kein Rueckfall auf das Subject: Ohne feste Okta-ID gibt es kein Konto
+        Jwt ohneUid = Jwt.withTokenValue("t").header("alg", "none").subject("justin@example.test").build();
+
+        assertThatThrownBy(() -> service.resolve(ohneUid))
+                .isInstanceOfSatisfying(ResponseStatusException.class,
+                        e -> assertThat(e.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED));
+        verify(repository, never()).saveAndFlush(any());
     }
 
     @Test

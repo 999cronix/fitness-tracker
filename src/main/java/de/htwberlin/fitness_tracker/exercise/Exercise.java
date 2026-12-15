@@ -11,6 +11,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import java.util.Locale;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
@@ -28,6 +29,10 @@ public class Exercise {
     @Column(nullable = false, length = 100)
     private String name;
 
+    /** Der Name in Kleinbuchstaben. Die Datenbank haelt ihn pro Besitzer eindeutig (Migration V3). */
+    @Column(name = "name_key", nullable = false, length = 100)
+    private String nameKey;
+
     // Als Text speichern (VARCHAR), damit PostgreSQL und H2 dasselbe Schema haben
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.VARCHAR)
@@ -41,6 +46,7 @@ public class Exercise {
 
     public Exercise(String name, ExerciseCategory category, AppUser owner) {
         this.name = name;
+        this.nameKey = name.toLowerCase(Locale.ROOT);
         this.category = category;
         this.owner = owner;
     }

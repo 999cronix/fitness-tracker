@@ -40,7 +40,7 @@ Der Code ist nach Themen in Pakete aufgeteilt. In jedem Paket nimmt der Controll
 
 | Paket | Inhalt |
 |---|---|
-| `config` | Security (Token-Prüfung), CORS, Sicherheits-Header, Grenze für die Body-Größe |
+| `config` | Security (Token-Prüfung, nur Tokens der eigenen Okta-App mit `uid`), CORS, Sicherheits-Header, Grenze für die Body-Größe |
 | `user` | `AppUser`; wird bei der ersten Anfrage mit gültigem Token automatisch angelegt. Erkannt wird der Nutzer an Oktas fester Nutzer-ID (Claim `uid`), nicht an der E-Mail, die sich ändern kann |
 | `exercise` | Übungskatalog |
 | `workout` | Trainingseinheiten (`Workout`) mit Sätzen (`WorkoutSet`) |
@@ -59,11 +59,11 @@ Jede Anfrage braucht den Header `Authorization: Bearer <Token von Okta>`. Ohne g
 | Methode | Pfad | Antwort |
 |---|---|---|
 | `GET` | `/workouts` | 200, die neuesten eigenen Einheiten mit Sätzen (höchstens 500) |
-| `POST` | `/workouts` | 201; 400 bei ungültiger Eingabe oder unbekannter Übung; 429 ab 10.000 Einheiten pro Nutzer |
+| `POST` | `/workouts` | 201; 400 bei ungültiger Eingabe oder unbekannter Übung; 429 ab 10.000 Einheiten pro Nutzer oder 20.000 insgesamt |
 | `PUT` | `/workouts/{id}` | 200, ersetzt Datum, Notiz und alle Sätze; 404 wenn es nicht die eigene ist |
 | `DELETE` | `/workouts/{id}` | 204; 404 wenn es nicht die eigene ist |
 | `GET` | `/exercises` | 200, Standardübungen und eigene Übungen, alphabetisch |
-| `POST` | `/exercises` | 201; 409 wenn der Name schon vergeben ist; 429 ab 200 eigenen Übungen |
+| `POST` | `/exercises` | 201; 409 wenn der Name schon vergeben ist (Groß-/Kleinschreibung egal); 429 ab 200 eigenen Übungen |
 | `DELETE` | `/exercises/{id}` | 204; 403 bei Standardübungen; 409 wenn sie noch in einem Training vorkommt |
 
 Beispiel für den Body von `POST` und `PUT /workouts` (die Reihenfolge der Sätze ergibt `setNumber`):
@@ -92,6 +92,7 @@ Keine davon steht im Code (siehe `src/main/resources/application.properties`):
 | `DB_PASSWORD` | Passwort |
 | `AUTH_ISSUER_URI` | Okta-Autorisierungsserver, z. B. `https://<okta-domain>/oauth2/default` |
 | `AUTH_AUDIENCE` | Zielgruppe der Tokens, bei Okta standardmäßig `api://default` |
+| `AUTH_CLIENT_ID` | Client-ID der Okta-App des Frontends. Tokens anderer Apps desselben Okta-Servers werden abgelehnt |
 | `ALLOWED_ORIGINS` | Erlaubte Frontend-Adressen, kommagetrennt (lokal `http://localhost:5173`) |
 
 Außer `ALLOWED_ORIGINS` gibt es keine Standardwerte. Fehlt eine Variable, startet die Anwendung nicht. So landen die Einträge nie still in einer Datenbank im Arbeitsspeicher. Auf Render setzt man die Variablen im Backend-Service unter „Environment“.
@@ -109,6 +110,7 @@ Voraussetzung: Java 25, eine PostgreSQL-Datenbank (lokal oder auf Render) und ei
     export DB_PASSWORD=<passwort>
     export AUTH_ISSUER_URI=https://<okta-domain>/oauth2/default
     export AUTH_AUDIENCE=api://default
+    export AUTH_CLIENT_ID=<client-id-der-okta-app>
     ./gradlew bootRun
 
 Die API läuft dann unter http://localhost:8080. Im Browser direkt aufgerufen antwortet sie mit 401, weil das Token fehlt; das Frontend schickt es mit.

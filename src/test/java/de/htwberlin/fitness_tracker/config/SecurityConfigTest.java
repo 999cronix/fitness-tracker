@@ -4,6 +4,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import static org.mockito.ArgumentMatchers.anyString;
@@ -51,5 +52,15 @@ class SecurityConfigTest {
         when(jwtDecoder.decode(anyString())).thenThrow(new BadJwtException("ungueltig"));
         mockMvc.perform(get("/workouts").header("Authorization", "Bearer kein-echtes-token"))
                 .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void auchDie401AntwortEnthaeltDieSicherheitsHeader() throws Exception {
+        // Die eigenen Filter laufen vor Spring Security, sonst fehlen die Header bei abgelehnten Anfragen
+        mockMvc.perform(get("/workouts"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(header().string("X-Content-Type-Options", "nosniff"))
+                .andExpect(header().string("X-Frame-Options", "DENY"))
+                .andExpect(header().string("Referrer-Policy", "no-referrer"));
     }
 }

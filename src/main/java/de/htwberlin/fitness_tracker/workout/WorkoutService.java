@@ -26,6 +26,12 @@ public class WorkoutService {
     /** So viele Einheiten darf ein Nutzer insgesamt speichern. Danach antwortet POST mit 429. */
     static final long MAX_WORKOUTS_PER_USER = 10_000;
 
+    /**
+     * So viele Einheiten speichert die Datenbank insgesamt, ueber alle Nutzer. Mit hoechstens 50 Saetzen pro Einheit
+     * bleibt das weit unter dem 1 GB der kostenlosen Datenbank auf Render. Danach antwortet POST fuer alle mit 429.
+     */
+    static final long MAX_WORKOUTS_TOTAL = 20_000;
+
     private final WorkoutRepository repository;
     private final ExerciseService exerciseService;
 
@@ -45,7 +51,7 @@ public class WorkoutService {
     /** @throws ResponseStatusException 400 bei unbekannter Uebung, 429 wenn das Limit erreicht ist */
     @Transactional
     public WorkoutResponse create(AppUser user, WorkoutRequest request) {
-        if (repository.countByUser(user) >= MAX_WORKOUTS_PER_USER) {
+        if (repository.countByUser(user) >= MAX_WORKOUTS_PER_USER || repository.count() >= MAX_WORKOUTS_TOTAL) {
             throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS);
         }
         Workout workout = new Workout(user, request.date(), normalizeNote(request.note()));

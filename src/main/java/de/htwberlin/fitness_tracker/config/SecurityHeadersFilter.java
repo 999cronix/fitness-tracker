@@ -5,6 +5,8 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -16,6 +18,8 @@ import org.springframework.web.filter.OncePerRequestFilter;
  * - X-Frame-Options DENY: Die Antwort darf nicht in einem fremden Frame eingebettet werden.
  * - Referrer-Policy no-referrer: Beim Weitergeben wird keine Herkunfts-Adresse mitgeschickt.
  */
+// Laeuft vor Spring Security, damit auch abgelehnte Anfragen (401) erfasst werden
+@Order(Ordered.HIGHEST_PRECEDENCE)
 @Component
 public class SecurityHeadersFilter extends OncePerRequestFilter {
 
