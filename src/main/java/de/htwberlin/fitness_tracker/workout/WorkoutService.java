@@ -92,7 +92,8 @@ public class WorkoutService {
             if (exercise == null) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unbekannte Übung: " + set.exerciseId());
             }
-            sets.add(new WorkoutSet(exercise, i + 1, set.weightKg(), set.reps()));
+            sets.add(new WorkoutSet(exercise, i + 1, set.weightKg(), set.reps(),
+                    Boolean.TRUE.equals(set.warmup())));
         }
         return sets;
     }

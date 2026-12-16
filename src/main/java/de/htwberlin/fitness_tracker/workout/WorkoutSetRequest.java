@@ -9,9 +9,11 @@ import jakarta.validation.constraints.NotNull;
 /**
  * Ein Satz in einer Anfrage. Die Reihenfolge ergibt sich aus der Position in der Liste.
  * Double und Integer statt double und int: So ist ein fehlender Wert null und wird von @NotNull abgelehnt.
+ * warmup darf fehlen; dann ist es ein Arbeitssatz.
  */
 public record WorkoutSetRequest(
         @NotNull Long exerciseId,
         @NotNull @DecimalMin("0.0") @DecimalMax("1000.0") Double weightKg,
-        @NotNull @Min(1) @Max(1000) Integer reps) {
+        @NotNull @Min(1) @Max(1000) Integer reps,
+        Boolean warmup) {
 }

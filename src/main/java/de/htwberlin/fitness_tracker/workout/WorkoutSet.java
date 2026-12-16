@@ -38,11 +38,16 @@ public class WorkoutSet {
     @Column(nullable = false)
     private int reps;
 
-    public WorkoutSet(Exercise exercise, int setNumber, double weightKg, int reps) {
+    /** Aufwaermsaetze zaehlen spaeter nicht ins Volumen und nicht in die Empfehlung. */
+    @Column(name = "is_warmup", nullable = false)
+    private boolean warmup;
+
+    public WorkoutSet(Exercise exercise, int setNumber, double weightKg, int reps, boolean warmup) {
         this.exercise = exercise;
         this.setNumber = setNumber;
         this.weightKg = weightKg;
         this.reps = reps;
+        this.warmup = warmup;
     }
 
     protected WorkoutSet() {
@@ -61,4 +66,6 @@ public class WorkoutSet {
     public double getWeightKg() { return weightKg; }
 
     public int getReps() { return reps; }
+
+    public boolean isWarmup() { return warmup; }
 }

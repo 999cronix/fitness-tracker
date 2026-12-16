@@ -27,6 +27,10 @@ public class AppUser {
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
+    /** Wie viele Trainings pro Woche der Nutzer anstrebt (1 bis 7). */
+    @Column(name = "weekly_goal", nullable = false)
+    private int weeklyGoal = 3;
+
     public AppUser(String authSubject, Instant createdAt) {
         this.authSubject = authSubject;
         this.createdAt = createdAt;
@@ -40,4 +44,6 @@ public class AppUser {
     public String getAuthSubject() { return authSubject; }
 
     public Instant getCreatedAt() { return createdAt; }
+
+    public int getWeeklyGoal() { return weeklyGoal; }
 }

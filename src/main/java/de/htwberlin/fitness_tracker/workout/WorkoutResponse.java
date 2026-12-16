@@ -8,11 +8,13 @@ public record WorkoutResponse(Long id, LocalDate date, String note, List<SetResp
 
     /** Ein Satz mit Name der Uebung, damit das Frontend nicht nachschlagen muss. */
     public record SetResponse(
-            Long id, int setNumber, Long exerciseId, String exerciseName, double weightKg, int reps) {
+            Long id, int setNumber, Long exerciseId, String exerciseName, double weightKg, int reps,
+            boolean warmup) {
 
         static SetResponse from(WorkoutSet set) {
             return new SetResponse(set.getId(), set.getSetNumber(), set.getExercise().getId(),
-                    set.getExercise().getName(), set.getWeightKg(), set.getReps());
+                    set.getExercise().getName(), set.getWeightKg(), set.getReps(),
+                    set.isWarmup());
         }
     }
 
