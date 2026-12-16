@@ -207,7 +207,7 @@ class WorkoutControllerTest {
         postWorkout(ALICE, "{kaputt")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.trace").doesNotExist())
-                .andExpect(jsonPath("$.message").doesNotExist());
+                .andExpect(jsonPath("$.message").value("Die Anfrage ist ungültig."));
     }
 
     @Test

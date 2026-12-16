@@ -1,11 +1,16 @@
 package de.htwberlin.fitness_tracker.config;
 
+import java.nio.charset.StandardCharsets;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.oauth2.server.resource.web.BearerTokenAuthenticationEntryPoint;
+import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 
 /**
@@ -35,9 +40,23 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         // Fehlerseite von Spring, damit z. B. eine 400 nicht als 401 beim Nutzer ankommt
                         .requestMatchers("/error").permitAll()
+                        // Zum Aufwecken des Servers, ohne Daten
+                        .requestMatchers(HttpMethod.GET, "/health").permitAll()
                         .anyRequest().authenticated())
                 // Token pruefen: Signatur, Aussteller (AUTH_ISSUER_URI), Zielgruppe (AUTH_AUDIENCE), Ablaufzeit
-                .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()));
+                .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults())
+                        .authenticationEntryPoint(jsonEntryPoint()));
         return http.build();
+    }
+
+    /** Antwortet bei 401 wie Spring (Status und Header WWW-Authenticate), aber mit unserem Fehler-JSON. */
+    private static AuthenticationEntryPoint jsonEntryPoint() {
+        BearerTokenAuthenticationEntryPoint standard = new BearerTokenAuthenticationEntryPoint();
+        return (request, response, exception) -> {
+            standard.commence(request, response, exception);
+            response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+            response.setCharacterEncoding(StandardCharsets.UTF_8.name());
+            response.getWriter().write("{\"status\":401,\"message\":\"" + ApiError.defaultMessage(401) + "\"}");
+        };
     }
 }
