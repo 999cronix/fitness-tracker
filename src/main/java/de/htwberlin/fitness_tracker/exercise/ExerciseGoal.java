@@ -16,6 +16,10 @@ import jakarta.persistence.Table;
 @Table(name = "exercise_goal")
 public class ExerciseGoal {
 
+    /** Gilt, solange der Nutzer nichts anderes gewaehlt hat. */
+    public static final int DEFAULT_REPS_MIN = 8;
+    public static final int DEFAULT_REPS_MAX = 12;
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -43,6 +47,13 @@ public class ExerciseGoal {
 
     protected ExerciseGoal() {
     }
+
+    public void changeRange(int min, int max) {
+        this.repsMin = min;
+        this.repsMax = max;
+    }
+
+    public Exercise getExercise() { return exercise; }
 
     public int getRepsMin() { return repsMin; }
 

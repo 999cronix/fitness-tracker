@@ -21,14 +21,22 @@ public class ExerciseService {
 
     private final ExerciseRepository repository;
 
-    public ExerciseService(ExerciseRepository repository) {
+    private final ExerciseGoalRepository goals;
+
+    public ExerciseService(ExerciseRepository repository, ExerciseGoalRepository goals) {
         this.repository = repository;
+        this.goals = goals;
     }
 
     /** @return Standarduebungen und eigene Uebungen, alphabetisch */
     @Transactional(readOnly = true)
     public List<ExerciseResponse> listFor(AppUser user) {
-        return repository.findVisibleFor(user).stream().map(ExerciseResponse::from).toList();
+        // Alle eigenen Bereiche auf einmal laden statt einzeln je Uebung
+        Map<Long, GoalResponse> own = goals.findByUser(user).stream()
+                .collect(Collectors.toMap(goal -> goal.getExercise().getId(), GoalResponse::from));
+        return repository.findVisibleFor(user).stream()
+                .map(e -> ExerciseResponse.from(e, own.getOrDefault(e.getId(), GoalResponse.DEFAULT)))
+                .toList();
     }
 
     /**
@@ -47,7 +55,7 @@ public class ExerciseService {
         }
         try {
             Exercise saved = repository.saveAndFlush(new Exercise(name, request.category(), user));
-            return ExerciseResponse.from(saved);
+            return ExerciseResponse.from(saved, GoalResponse.DEFAULT);
         } catch (DataIntegrityViolationException e) {
             // Zwei gleichzeitige Anfragen mit demselben Namen: Die Datenbank hat die zweite abgelehnt
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Eine Übung mit diesem Namen gibt es schon.");
