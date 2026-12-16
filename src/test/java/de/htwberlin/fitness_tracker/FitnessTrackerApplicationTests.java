@@ -17,6 +17,6 @@ class FitnessTrackerApplicationTests {
     void contextLaedtUndFlywayLegtStandarduebungenAn() {
         // Hibernate (ddl-auto=validate) hat beim Start geprueft, dass Schema und Entities zusammenpassen
         Integer standard = jdbc.queryForObject("SELECT COUNT(*) FROM exercise WHERE owner_id IS NULL", Integer.class);
-        assertThat(standard).isEqualTo(16);
+        assertThat(standard).isEqualTo(27);
     }
 }

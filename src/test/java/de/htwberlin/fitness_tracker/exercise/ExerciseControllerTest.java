@@ -60,7 +60,7 @@ class ExerciseControllerTest {
     void getLiefertStandarduebungenAlphabetisch() throws Exception {
         mockMvc.perform(get("/exercises").with(loggedInAs(ALICE)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(16))
+                .andExpect(jsonPath("$.length()").value(27))
                 .andExpect(jsonPath("$[0].name").value("Ausfallschritte"))
                 .andExpect(jsonPath("$[0].category").value("LEGS"))
                 .andExpect(jsonPath("$[0].custom").value(false));
@@ -75,10 +75,10 @@ class ExerciseControllerTest {
                 .andExpect(jsonPath("$.custom").value(true));
 
         mockMvc.perform(get("/exercises").with(loggedInAs(ALICE)))
-                .andExpect(jsonPath("$.length()").value(17))
+                .andExpect(jsonPath("$.length()").value(28))
                 .andExpect(jsonPath("$[*].name", hasItem("Hip Thrust")));
         mockMvc.perform(get("/exercises").with(loggedInAs(BOB)))
-                .andExpect(jsonPath("$.length()").value(16))
+                .andExpect(jsonPath("$.length()").value(27))
                 .andExpect(jsonPath("$[*].name", not(hasItem("Hip Thrust"))));
     }
 

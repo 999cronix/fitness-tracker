@@ -218,6 +218,34 @@ class WorkoutControllerTest {
                 .andExpect(jsonPath("$.id").value(not(999999)));
     }
 
+    // ---------- Aufwaermsaetze ----------
+
+    @Test
+    void aufwaermsatzWirdGespeichertUndOhneAngabeIstEsKeiner() throws Exception {
+        String warmup = "{\"exerciseId\":%d,\"weightKg\":40,\"reps\":10,\"warmup\":true}".formatted(bench);
+        String ohneWert = "{\"exerciseId\":%d,\"weightKg\":60,\"reps\":8,\"warmup\":null}".formatted(bench);
+
+        postWorkout(ALICE, workout("\"2026-10-05\"", warmup, set(bench, "60", "8"), ohneWert))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.sets[0].warmup").value(true))
+                .andExpect(jsonPath("$.sets[1].warmup").value(false))
+                .andExpect(jsonPath("$.sets[2].warmup").value(false));
+
+        mockMvc.perform(get("/workouts").with(loggedInAs(ALICE)))
+                .andExpect(jsonPath("$[0].sets[0].warmup").value(true))
+                .andExpect(jsonPath("$[0].sets[1].warmup").value(false));
+    }
+
+    @Test
+    void putKannAusEinemSatzEinenAufwaermsatzMachen() throws Exception {
+        long id = createWorkout(ALICE, "2026-10-05");
+        String warmup = "{\"exerciseId\":%d,\"weightKg\":40,\"reps\":10,\"warmup\":true}".formatted(bench);
+
+        putWorkout(ALICE, id, workout("\"2026-10-05\"", warmup))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.sets[0].warmup").value(true));
+    }
+
     // ---------- Anzeigen ----------
 
     @Test
