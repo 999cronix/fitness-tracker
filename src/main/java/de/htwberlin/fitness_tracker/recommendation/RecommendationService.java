@@ -1,6 +1,7 @@
 package de.htwberlin.fitness_tracker.recommendation;
 
 import de.htwberlin.fitness_tracker.exercise.Exercise;
+import de.htwberlin.fitness_tracker.exercise.ExerciseGoal;
 import de.htwberlin.fitness_tracker.exercise.ExerciseGoalRepository;
 import de.htwberlin.fitness_tracker.exercise.ExerciseService;
 import de.htwberlin.fitness_tracker.recommendation.RecommendationCalculator.PastSet;
@@ -22,9 +23,6 @@ import org.springframework.web.server.ResponseStatusException;
 /** Holt Verlauf und Wiederholungsbereich des Nutzers und laesst die Empfehlung berechnen. */
 @Service
 public class RecommendationService {
-
-    static final int DEFAULT_REPS_MIN = 8;
-    static final int DEFAULT_REPS_MAX = 12;
 
     /** So viele fruehere Saetze reichen fuer die Entscheidung sicher aus. */
     private static final int MAX_HISTORY_SETS = 500;
@@ -62,8 +60,8 @@ public class RecommendationService {
                 .toList();
 
         return calculator.recommend(sessions, exercise.getCategory(),
-                goal.map(g -> g.getRepsMin()).orElse(DEFAULT_REPS_MIN),
-                goal.map(g -> g.getRepsMax()).orElse(DEFAULT_REPS_MAX),
+                goal.map(g -> g.getRepsMin()).orElse(ExerciseGoal.DEFAULT_REPS_MIN),
+                goal.map(g -> g.getRepsMax()).orElse(ExerciseGoal.DEFAULT_REPS_MAX),
                 LocalDate.now(clock));
     }
 }
