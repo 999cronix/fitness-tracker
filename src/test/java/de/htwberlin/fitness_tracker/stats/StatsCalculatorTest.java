@@ -101,6 +101,6 @@ class StatsCalculatorTest {
 
         Summary summary = StatsCalculator.summary(sets, 4, null, TODAY);
 
-        assertThat(summary).isEqualTo(new Summary(2, 4, 1100, 200, 2, null));
+        assertThat(summary).isEqualTo(new Summary(2, 4, 1100, 200, 2, 116.7));
     }
 }

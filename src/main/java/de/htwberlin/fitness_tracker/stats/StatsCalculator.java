@@ -74,7 +74,8 @@ public final class StatsCalculator {
         for (int i = 1; i <= 4; i++) {
             before += volumeOf(inWeek(sets, monday.minusWeeks(i)));
         }
-        Double best = exerciseSets == null ? null : exerciseSets.stream()
+        // Ohne gewaehlte Uebung zaehlt der beste Wert dieser Woche, sonst der beste Wert der Uebung ueberhaupt
+        Double best = (exerciseSets == null ? thisWeek : exerciseSets).stream()
                 .filter(set -> !set.warmup() && set.reps() <= MAX_EPLEY_REPS)
                 .map(set -> round(estimate(set), 10))
                 .max(Double::compare)

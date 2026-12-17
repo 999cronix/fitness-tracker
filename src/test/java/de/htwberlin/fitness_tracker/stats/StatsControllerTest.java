@@ -4,7 +4,6 @@ import static de.htwberlin.fitness_tracker.TestSupport.ALICE;
 import static de.htwberlin.fitness_tracker.TestSupport.BOB;
 import static de.htwberlin.fitness_tracker.TestSupport.loggedInAs;
 import static org.hamcrest.Matchers.hasSize;
-import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -95,7 +94,7 @@ class StatsControllerTest {
                 .andExpect(jsonPath("$.weeklyGoal").value(3))
                 .andExpect(jsonPath("$.volumeThisWeekKg").value(600.0))
                 .andExpect(jsonPath("$.setsThisWeek").value(1))
-                .andExpect(jsonPath("$.bestE1rmKg").value(nullValue()));
+                .andExpect(jsonPath("$.bestE1rmKg").value(80.0));
         stats(ALICE, "summary?exerciseId=" + bench).andExpect(jsonPath("$.bestE1rmKg").value(80.0));
         stats(BOB, "summary").andExpect(jsonPath("$.workoutsThisWeek").value(0));
     }
