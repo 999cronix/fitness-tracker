@@ -45,7 +45,7 @@ Die App schlägt für jede Übung Gewicht und Wiederholungen für das nächste T
 | Trainings | Einheiten mit mehreren Sätzen und Aufwärmsätzen anlegen, anzeigen, bearbeiten und löschen | Umgesetzt |
 | Übungskatalog | Standardübungen für alle, eigene Übungen anlegen und löschen, Wiederholungsbereich je Übung | Umgesetzt |
 | Empfehlung | Nächstes Gewicht und Wiederholungen per Formel | Umgesetzt |
-| Fortschritt | Auswertungen und Diagramme | geplant |
+| Fortschritt | Auswertungen und Diagramme | Auswertungen im Backend umgesetzt, Seite folgt |
 | App-Anbindung | Daten aus Fitness- und Ernährungs-Apps über APIs (z. B. Strava, Whoop, YAZIO), sofern ein Zugang verfügbar ist | geplant |
 
 ## Architektur
@@ -63,6 +63,7 @@ Der Code ist nach Themen in Pakete aufgeteilt. In jedem Paket nimmt der Controll
 | `user` | `AppUser`; wird bei der ersten Anfrage mit gültigem Token automatisch angelegt. Erkannt wird der Nutzer an Oktas fester Nutzer-ID (Claim `uid`), nicht an der E-Mail, die sich ändern kann |
 | `exercise` | Übungskatalog und eigener Wiederholungsbereich |
 | `recommendation` | Empfehlung für das nächste Training |
+| `stats` | Auswertungen (Volumen, Häufigkeit, geschätztes Maximum) |
 | `workout` | Trainingseinheiten (`Workout`) mit Sätzen (`WorkoutSet`) |
 
 ## Datenmodell
@@ -88,6 +89,9 @@ Außer `GET /health` braucht jede Anfrage den Header `Authorization: Bearer <Tok
 | `POST` | `/exercises` | 201; 409 wenn der Name schon vergeben ist (Groß-/Kleinschreibung egal); 429 ab 200 eigenen Übungen |
 | `DELETE` | `/exercises/{id}` | 204; 403 bei Standardübungen; 409 wenn sie noch in einem Training vorkommt |
 | `GET` | `/exercises/{id}/recommendation` | 200, Empfehlung mit `action`, `weightKg`, `targetReps`, `repsMin`, `repsMax`, `reason`, `basedOnDate` |
+| `GET` | `/stats/volume`, `/stats/frequency` | 200, je Woche Volumen bzw. Anzahl Trainings; `weeks` = 4, 12 (Standard), 26 oder 0 (alles), optional `exerciseId` |
+| `GET` | `/stats/e1rm?exerciseId=` | 200, je Trainingstag das beste geschätzte Maximum (Epley, bis 12 Wiederholungen) |
+| `GET` | `/stats/summary` | 200, Kennzahlen der laufenden Woche; mit `exerciseId` zusätzlich `bestE1rmKg` |
 | `GET` | `/exercises/{id}/goal` | 200, eigener Wiederholungsbereich oder Standard |
 | `PUT` | `/exercises/{id}/goal` | 200, Body `{"repsMin":1,"repsMax":6}`; 400 außerhalb von 1 bis 30 oder wenn unten nicht kleiner als oben |
 | `DELETE` | `/exercises/{id}/goal` | 204, danach gilt wieder 8 bis 12 |
