@@ -97,6 +97,7 @@ Außer `GET /health` braucht jede Anfrage den Header `Authorization: Bearer <Tok
 | `GET`, `PUT`, `DELETE` | `/plans/{id}` | ein Plan mit Positionen (höchstens 30, je 1 bis 20 Sätze); 404 wenn es nicht der eigene ist |
 | `POST` | `/plans/from-workout/{id}` | 201, Plan aus einem Training (ohne Gewichte), Body `{"name":"..."}` |
 | `GET` | `/plans/{id}/start` | 200, Satzzeilen mit empfohlenem Gewicht, wird nicht gespeichert |
+| `DELETE` | `/me/data` | 204, löscht alle eigenen Trainings, Pläne, Übungen und Bereiche; Konto bleibt |
 | `GET`, `PUT` | `/me/settings` | 200, `{"weeklyGoal":3}`; 400 außerhalb von 1 bis 7 |
 | `GET` | `/exercises/{id}/goal` | 200, eigener Wiederholungsbereich oder Standard |
 | `PUT` | `/exercises/{id}/goal` | 200, Body `{"repsMin":1,"repsMax":6}`; 400 außerhalb von 1 bis 30 oder wenn unten nicht kleiner als oben |
