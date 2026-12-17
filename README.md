@@ -165,7 +165,7 @@ Tests: `./gradlew test`
 
 Die Tests laufen gegen H2 im Arbeitsspeicher, ohne Okta und ohne echte Datenbank. Danach liegt der Abdeckungsbericht in `build/reports/jacoco/test/html/index.html`.
 
-Stand 17.12.2026: 188 Tests, 98 % der Zeilen und 94 % der Verzweigungen abgedeckt. Der Zugriffsschutz aller Routen steht in `AccessTest`: ohne Anmeldung 401, fremde Daten 404.
+Stand 17.12.2026: 192 Tests, 98 % der Zeilen und 94 % der Verzweigungen abgedeckt. Der Zugriffsschutz aller Routen steht in `AccessTest`: ohne Anmeldung 401, fremde Daten 404.
 
 ## Team
 
