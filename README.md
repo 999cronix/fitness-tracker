@@ -92,6 +92,7 @@ Außer `GET /health` braucht jede Anfrage den Header `Authorization: Bearer <Tok
 | `GET` | `/stats/volume`, `/stats/frequency` | 200, je Woche Volumen bzw. Anzahl Trainings; `weeks` = 4, 12 (Standard), 26 oder 0 (alles), optional `exerciseId` |
 | `GET` | `/stats/e1rm?exerciseId=` | 200, je Trainingstag das beste geschätzte Maximum (Epley, bis 12 Wiederholungen) |
 | `GET` | `/stats/summary` | 200, Kennzahlen der laufenden Woche; mit `exerciseId` zusätzlich `bestE1rmKg` |
+| `GET`, `PUT` | `/me/settings` | 200, `{"weeklyGoal":3}`; 400 außerhalb von 1 bis 7 |
 | `GET` | `/exercises/{id}/goal` | 200, eigener Wiederholungsbereich oder Standard |
 | `PUT` | `/exercises/{id}/goal` | 200, Body `{"repsMin":1,"repsMax":6}`; 400 außerhalb von 1 bis 30 oder wenn unten nicht kleiner als oben |
 | `DELETE` | `/exercises/{id}/goal` | 204, danach gilt wieder 8 bis 12 |
