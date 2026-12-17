@@ -1,26 +1,19 @@
-# Stand am 16.12.2026
+# Stand am 17.12.2026
 
-## Fertig
+## Fertig und live
 
-| Schritt | Inhalt | Wo |
-|---|---|---|
-| 1, 1b | Termine geklärt, Milestone 4 abgegeben | |
-| 7 | Vuetify, Variablen, Schrift | Frontend |
-| 8 bis 10 | Navigation, einheitliche Zustände, `/health`, Fehlerformat, Login- und Trainingsseite | Frontend und Backend |
-| 12 bis 14 | Übungsseite, Formular, Trainingsliste | Frontend |
-| 15 | Migration V4 | Backend |
-| 16 bis 18 | Rechenklasse, Empfehlungs-Route, Wiederholungsbereich | Backend |
-| 19, 20 | Aufwärmsatz, Empfehlung im Formular, Bereichs-Editor | Frontend |
+Schritte 1, 1b, 7 bis 10 und 12 bis 20: Design, Navigation, Übungsseite, Formular, Trainingsliste, Migration V4 und die Empfehlung.
 
-Automatische Tests sind grün. **Noch nicht geprüft:** die neuen Funktionen mit echter Anmeldung und echtem Backend.
+**Noch nicht geprüft:** die neuen Funktionen mit echter Anmeldung.
 
-## Reihenfolge beim Mergen
+## Im Pull Request, noch nicht gemergt
 
-1. Backend: PR Migration V4, danach PR Empfehlung und PR Health/Fehlerformat. Jeder Merge auf `main` wird ausgeliefert, V4 ändert dabei die Live-Datenbank.
-2. Warten, bis das Backend auf Render läuft.
-3. Frontend: PR Design-Fundament, danach PR mit den Schritten 8 bis 20.
+- Schritt 21: README erklärt die Empfehlung
+- Schritt 22: Auswertungen im Backend (`/stats/...`)
 
-Beim Mergen normale Merge-Commits verwenden (kein Squash), sonst entstehen Konflikte in den aufbauenden PRs.
+## Als Nächstes
+
+Schritte 23 (Wochenziel) und 24 (Ring, Bogen, Diagramme), danach 25 (Fortschrittsseite). Felix arbeitet daran weiter, bitte vor dem Start kurz absprechen.
 
 ## Offen
 
