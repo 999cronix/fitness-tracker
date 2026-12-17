@@ -2,16 +2,49 @@
 
 [![CI](https://github.com/999cronix/fitness-tracker/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/999cronix/fitness-tracker/actions/workflows/ci.yml)
 
-Web-App, die Fitnessdaten an einem Ort zusammenfasst, speichert und auswertet: Gym, Laufen, Schlaf, Kalorien und mehr.
+Ein Trainingstagebuch für das Gym: Sätze mit Gewicht und Wiederholungen erfassen, am Handy auch live während des Trainings. Die App sagt per nachvollziehbarer Formel, welches Gewicht beim nächsten Mal dran ist. Fortschritt, Wochenziel und Trainingspläne zeigen, ob man dranbleibt.
 
-## Projektbeschreibung
+Projekt im Modul Webtechnologien (Prof. Dr. Arif Wider, Übungsgruppe 1, HTW Berlin).
 
-Nutzer sammeln ihre Daten rund um Fitness in einer App:
+## Online
 
-- **Training**: Gym-Workouts (Übung, Gewicht, Wiederholungen) und Läufe
-- **Schlaf und Ernährung**: Schlafdauer, Kalorien
+- App: https://fitness-tracker-frontend-otf9.onrender.com
+- Backend-API: https://fitness-tracker-backend-3hpk.onrender.com
 
-Die Daten werden dauerhaft gespeichert und ausgewertet. Mehrere Accounts werden unterstützt.
+Beide laufen auf Render. Nach einer Pause schläft der kostenlose Server; die erste Anfrage dauert dann rund eine Minute, die App zeigt so lange einen Hinweis.
+
+## Bedienung
+
+**Anmelden:** „Mit Okta anmelden“ führt zur Anmeldeseite von Okta, dort kann man sich auch registrieren. Abmelden geht über das Konto-Symbol oben rechts.
+
+**Training eintragen** (Seite „Training“)
+
+1. „Training starten“ oder direkt das Formular „Neues Training“ benutzen.
+2. Je Satz Übung, Gewicht und Wiederholungen eintragen. „Duplizieren“ kopiert einen Satz, „Aufwärmsatz“ nimmt ihn aus Auswertung und Empfehlung heraus.
+3. „Speichern“. Ein nicht gespeicherter Entwurf bleibt auch nach dem Neuladen erhalten.
+
+In der Liste darunter kann man suchen, filtern, bearbeiten und löschen.
+
+**Live-Modus:** „Live-Modus“ starten, Satz für Satz mit „Satz abschließen“ abhaken. Danach läuft der Pausentimer (30 bis 300 Sekunden). „Training beenden“ speichert alles als normales Training.
+
+**Empfehlung:** Unter der gewählten Übung steht Gewicht und Wiederholungen für heute mit Begründung. „Übernehmen“ trägt beides ein.
+
+**Pläne:** Auf „Pläne“ mit „Neuer Plan“ anlegen oder an einem Training „Als Plan speichern“ wählen. „Training starten“ füllt das Formular vor, „Im Live-Modus“ startet direkt live.
+
+**Fortschritt:** Übung und Zeitraum wählen. Die Kacheln schalten das Diagramm um; zu einer Übung gibt es den Verlauf als Tabelle.
+
+**Übungen:** Eigene Übungen anlegen und löschen und je Übung mit „Ändern“ den Wiederholungsbereich festlegen.
+
+**Einstellungen:** Darstellung (Dunkel, Hell, wie das Gerät), Wochenziel (1 bis 7) und „Alle meine Daten löschen“.
+
+## Deine Daten
+
+- **In der Datenbank:** die Nutzer-ID von Okta (kein Name, keine E-Mail, kein Passwort), das Wochenziel und was du selbst einträgst: Trainings, Pläne, eigene Übungen und Wiederholungsbereiche.
+- **Im Browser:** die Anmeldung, der Entwurf eines Trainings, das laufende Live-Training, die Darstellung und die Pausenlänge.
+- **Bei Okta:** das Konto mit E-Mail und Name.
+- **Löschen:** Einstellungen → „Alle meine Daten löschen“ entfernt alle selbst eingetragenen Daten. Das Konto bei Okta bleibt.
+
+Die App ist ein Studienprojekt. Die Empfehlung ersetzt keine Beratung durch Trainer oder Arzt.
 
 ## Wie die Empfehlung berechnet wird
 
@@ -39,23 +72,17 @@ Die App schlägt für jede Übung Gewicht und Wiederholungen für das nächste T
 
 **Quellen:** ACSM 2009, Progression Models in Resistance Training (PMID 19204579: Wiederholungsbereiche, 2 bis 10 % mehr Last) · Schoenfeld 2021 (PMID 33671664: Wiederholungsbereiche) · Bosquet 2013 (PMID 23347054) und Grgic 2022 (PMID 36360927: Kraftverlust in Pausen) · Coleman 2024 (PMID 38274324: Trainingspausen)
 
-## Funktionen
-
-| Bereich | Inhalt | Status |
-|---|---|---|
-| Accounts | Anmeldung mit Okta, jeder Nutzer sieht nur seine eigenen Daten | Umgesetzt |
-| Trainings | Einheiten mit mehreren Sätzen und Aufwärmsätzen anlegen, anzeigen, bearbeiten und löschen | Umgesetzt |
-| Übungskatalog | Standardübungen für alle, eigene Übungen anlegen und löschen, Wiederholungsbereich je Übung | Umgesetzt |
-| Empfehlung | Nächstes Gewicht und Wiederholungen per Formel | Umgesetzt |
-| Fortschritt | Auswertungen und Diagramme | Auswertungen im Backend umgesetzt, Seite folgt |
-| App-Anbindung | Daten aus Fitness- und Ernährungs-Apps über APIs (z. B. Strava, Whoop, YAZIO), sofern ein Zugang verfügbar ist | geplant |
-
 ## Architektur
 
-- **Backend**: Spring Boot (Java), REST-API mit JSON
-- **Frontend**: Vue.js, eigenes Repository: https://github.com/999cronix/fitness-tracker-frontend
-- **Datenbank**: PostgreSQL, Schema über Flyway-Migrationen
-- **Login**: Okta. Das Backend speichert keine Passwörter, es prüft nur das Token, das Okta ausstellt.
+```mermaid
+flowchart LR
+    B["Browser<br/>Vue 3 + Vuetify"] -- "Anmeldung" --> O["Okta"]
+    B -- "JSON mit Token (HTTPS)" --> S["Spring Boot<br/>Controller → Service → Repository"]
+    S -- "Token prüfen" --> O
+    S --> D[("PostgreSQL<br/>Flyway")]
+```
+
+Das Frontend liegt in einem eigenen Repo: https://github.com/999cronix/fitness-tracker-frontend. Das Backend speichert keine Passwörter, es prüft nur das Token, das Okta ausstellt.
 
 Der Code ist nach Themen in Pakete aufgeteilt. In jedem Paket nimmt der Controller die Anfrage an, der Service enthält die Regeln (z. B. wem etwas gehört), das Repository spricht mit der Datenbank.
 
@@ -74,6 +101,7 @@ Der Code ist nach Themen in Pakete aufgeteilt. In jedem Paket nimmt der Controll
     AppUser 1──n Workout 1──n WorkoutSet n──1 Exercise
     AppUser 1──n Exercise   (eigene Übungen; ohne Besitzer = Standardübung)
     AppUser 1──n ExerciseGoal n──1 Exercise   (eigener Wiederholungsbereich)
+    AppUser 1──n TrainingPlan 1──n PlanItem n──1 Exercise
 
 Die Tabellen legt Flyway mit den Skripten in `src/main/resources/db/migration` an. Hibernate ändert das Schema nicht selbst, es prüft beim Start nur, ob es zu den Entities passt (`ddl-auto=validate`). Eine Änderung am Datenmodell braucht deshalb immer ein neues Skript (`V6__...sql`); bestehende Skripte werden nie geändert.
 
@@ -154,8 +182,6 @@ Voraussetzung: Java 25, eine PostgreSQL-Datenbank (lokal oder auf Render) und ei
     ./gradlew bootRun
 
 Die API läuft dann unter http://localhost:8080. Im Browser direkt aufgerufen antwortet sie mit 401, weil das Token fehlt (außer unter `/health`); das Frontend schickt es mit.
-
-Tests: `./gradlew test`
 
 ## Tests und Abdeckung
 
