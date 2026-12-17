@@ -1,5 +1,7 @@
 # Fitness-Tracker
 
+[![CI](https://github.com/999cronix/fitness-tracker/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/999cronix/fitness-tracker/actions/workflows/ci.yml)
+
 Web-App, die Fitnessdaten an einem Ort zusammenfasst, speichert und auswertet: Gym, Laufen, Schlaf, Kalorien und mehr.
 
 ## Projektbeschreibung
@@ -154,6 +156,16 @@ Voraussetzung: Java 25, eine PostgreSQL-Datenbank (lokal oder auf Render) und ei
 Die API läuft dann unter http://localhost:8080. Im Browser direkt aufgerufen antwortet sie mit 401, weil das Token fehlt (außer unter `/health`); das Frontend schickt es mit.
 
 Tests: `./gradlew test`
+
+## Tests und Abdeckung
+
+```bash
+./gradlew test
+```
+
+Die Tests laufen gegen H2 im Arbeitsspeicher, ohne Okta und ohne echte Datenbank. Danach liegt der Abdeckungsbericht in `build/reports/jacoco/test/html/index.html`.
+
+Stand 17.12.2026: 188 Tests, 98 % der Zeilen und 94 % der Verzweigungen abgedeckt. Der Zugriffsschutz aller Routen steht in `AccessTest`: ohne Anmeldung 401, fremde Daten 404.
 
 ## Team
 
