@@ -66,7 +66,7 @@ public class ExerciseService {
      * Loescht eine eigene Uebung.
      *
      * @throws ResponseStatusException 404, wenn es sie nicht gibt oder sie einem anderen gehoert;
-     *         403 bei einer Standarduebung; 409, wenn sie noch in einem Training vorkommt
+     *         403 bei einer Standarduebung; 409, wenn sie noch in einem Training oder Plan vorkommt
      */
     @Transactional
     public void delete(AppUser user, Long id) {
@@ -78,6 +78,9 @@ public class ExerciseService {
         }
         if (repository.isUsedInWorkouts(id)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Die Übung wird noch in Trainings verwendet.");
+        }
+        if (repository.isUsedInPlans(id)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Die Übung wird noch in einem Plan verwendet.");
         }
         try {
             repository.delete(exercise);

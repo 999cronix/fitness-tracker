@@ -63,6 +63,7 @@ Der Code ist nach Themen in Pakete aufgeteilt. In jedem Paket nimmt der Controll
 | `user` | `AppUser`; wird bei der ersten Anfrage mit gültigem Token automatisch angelegt. Erkannt wird der Nutzer an Oktas fester Nutzer-ID (Claim `uid`), nicht an der E-Mail, die sich ändern kann |
 | `exercise` | Übungskatalog und eigener Wiederholungsbereich |
 | `recommendation` | Empfehlung für das nächste Training |
+| `plan` | Trainingspläne |
 | `stats` | Auswertungen (Volumen, Häufigkeit, geschätztes Maximum) |
 | `workout` | Trainingseinheiten (`Workout`) mit Sätzen (`WorkoutSet`) |
 
@@ -72,7 +73,7 @@ Der Code ist nach Themen in Pakete aufgeteilt. In jedem Paket nimmt der Controll
     AppUser 1──n Exercise   (eigene Übungen; ohne Besitzer = Standardübung)
     AppUser 1──n ExerciseGoal n──1 Exercise   (eigener Wiederholungsbereich)
 
-Die Tabellen legt Flyway mit den Skripten in `src/main/resources/db/migration` an. Hibernate ändert das Schema nicht selbst, es prüft beim Start nur, ob es zu den Entities passt (`ddl-auto=validate`). Eine Änderung am Datenmodell braucht deshalb immer ein neues Skript (`V5__...sql`); bestehende Skripte werden nie geändert.
+Die Tabellen legt Flyway mit den Skripten in `src/main/resources/db/migration` an. Hibernate ändert das Schema nicht selbst, es prüft beim Start nur, ob es zu den Entities passt (`ddl-auto=validate`). Eine Änderung am Datenmodell braucht deshalb immer ein neues Skript (`V6__...sql`); bestehende Skripte werden nie geändert.
 
 ## API
 
@@ -92,6 +93,10 @@ Außer `GET /health` braucht jede Anfrage den Header `Authorization: Bearer <Tok
 | `GET` | `/stats/volume`, `/stats/frequency` | 200, je Woche Volumen bzw. Anzahl Trainings; `weeks` = 4, 12 (Standard), 26 oder 0 (alles), optional `exerciseId` |
 | `GET` | `/stats/e1rm?exerciseId=` | 200, je Trainingstag das beste geschätzte Maximum (Epley, bis 12 Wiederholungen) |
 | `GET` | `/stats/summary` | 200, Kennzahlen der laufenden Woche; `bestE1rmKg` ist der beste Wert der Woche, mit `exerciseId` der beste Wert dieser Übung |
+| `GET`, `POST` | `/plans` | eigene Trainingspläne; 429 ab 50 Plänen |
+| `GET`, `PUT`, `DELETE` | `/plans/{id}` | ein Plan mit Positionen (höchstens 30, je 1 bis 20 Sätze); 404 wenn es nicht der eigene ist |
+| `POST` | `/plans/from-workout/{id}` | 201, Plan aus einem Training (ohne Gewichte), Body `{"name":"..."}` |
+| `GET` | `/plans/{id}/start` | 200, Satzzeilen mit empfohlenem Gewicht, wird nicht gespeichert |
 | `GET`, `PUT` | `/me/settings` | 200, `{"weeklyGoal":3}`; 400 außerhalb von 1 bis 7 |
 | `GET` | `/exercises/{id}/goal` | 200, eigener Wiederholungsbereich oder Standard |
 | `PUT` | `/exercises/{id}/goal` | 200, Body `{"repsMin":1,"repsMax":6}`; 400 außerhalb von 1 bis 30 oder wenn unten nicht kleiner als oben |
