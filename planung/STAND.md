@@ -1,32 +1,25 @@
-# Stand am 16.12.2026
+# Stand am 17.12.2026
 
-## Fertig
+## Fertig und live
 
-| Schritt | Inhalt | Wo |
-|---|---|---|
-| 1, 1b | Termine geklärt, Milestone 4 abgegeben | |
-| 7 | Vuetify, Variablen, Schrift | Frontend |
-| 8 bis 10 | Navigation, einheitliche Zustände, `/health`, Fehlerformat, Login- und Trainingsseite | Frontend und Backend |
-| 12 bis 14 | Übungsseite, Formular, Trainingsliste | Frontend |
-| 15 | Migration V4 | Backend |
-| 16 bis 18 | Rechenklasse, Empfehlungs-Route, Wiederholungsbereich | Backend |
-| 19, 20 | Aufwärmsatz, Empfehlung im Formular, Bereichs-Editor | Frontend |
+Schritte 1, 1b, 7 bis 10 und 12 bis 20: Design, Navigation, Übungsseite, Formular, Trainingsliste, Migration V4 und die Empfehlung.
 
-Automatische Tests sind grün. **Noch nicht geprüft:** die neuen Funktionen mit echter Anmeldung und echtem Backend.
+## Im Pull Request, noch nicht gemergt
+
+- Schritte 21 bis 32: Auswertungen, Wochenziel, Fortschrittsseite, Startseite, Trainingspläne (Migration V5), Live-Modus
+- Schritte 38 bis 40: eigene Daten löschen, Einstellungen, Zustände und Handyansicht
+- Schritte 43 und 44: Fehlerbehandlung, README
+- Schritt 6: Variablenliste im README
+
+**Noch nicht geprüft:** die neuen Funktionen mit echter Anmeldung und am echten Handy.
 
 ## Reihenfolge beim Mergen
 
-1. Backend: PR Migration V4, danach PR Empfehlung und PR Health/Fehlerformat. Jeder Merge auf `main` wird ausgeliefert, V4 ändert dabei die Live-Datenbank.
-2. Warten, bis das Backend auf Render läuft.
-3. Frontend: PR Design-Fundament, danach PR mit den Schritten 8 bis 20.
-
-Beim Mergen normale Merge-Commits verwenden (kein Squash), sonst entstehen Konflikte in den aufbauenden PRs.
+Erst Backend, dann Frontend. Direkt danach die Anmeldung testen (neue Content-Security-Policy im Frontend).
 
 ## Offen
 
-- Schritt 2: Test auf `localhost`
-- Schritte 3, 5, 6: Okta-Selbstregistrierung und Demo-Konto, Aufräumen, Variablenliste (Justin)
-- Schritt 4: `main` in beiden Repos schützen (Felix)
-- Schritt 10b und 10c: angemeldet bleiben, App-Sperre am Handy (Idee)
-- Schritt 11: Lighthouse-Messung
-- Schritt 21 und ab Etappe 4: siehe Arbeitsplan
+- Justin: Schritte 3 (Okta-Selbstregistrierung und Demo-Konto), 10b (angemeldet bleiben), 10c (App-Sperre, Idee)
+- Nach dem Deployen: Schritte 2 (Browser-Test), 5 (Anmeldung mit Policy, alte Branches), 11 und 41 (Lighthouse, Tastatur), 42 (CI auf `main`)
+- Schritt 4: `main` ist geschützt, offen ist die Render-Einstellung „After CI Checks Pass"
+- Ab Schritt 33: siehe Arbeitsplan (Datenbank am 29.12. erneuern, Testprotokoll, Demo, Abgabe)

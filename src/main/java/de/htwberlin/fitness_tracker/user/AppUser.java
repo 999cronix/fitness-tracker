@@ -46,4 +46,6 @@ public class AppUser {
     public Instant getCreatedAt() { return createdAt; }
 
     public int getWeeklyGoal() { return weeklyGoal; }
+
+    public void changeWeeklyGoal(int goal) { this.weeklyGoal = goal; }
 }

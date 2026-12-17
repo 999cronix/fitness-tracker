@@ -29,6 +29,8 @@ public final class TestSupport {
     /** Loescht alle Nutzerdaten. Die Standarduebungen aus der Migration V2 bleiben erhalten. */
     public static void clearUserData(JdbcTemplate jdbc) {
         jdbc.update("DELETE FROM workout_set");
+        jdbc.update("DELETE FROM plan_item");
+        jdbc.update("DELETE FROM training_plan");
         jdbc.update("DELETE FROM workout");
         jdbc.update("DELETE FROM exercise WHERE owner_id IS NOT NULL");
         jdbc.update("DELETE FROM app_user");

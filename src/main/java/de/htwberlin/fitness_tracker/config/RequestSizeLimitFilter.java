@@ -5,8 +5,10 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -35,15 +37,24 @@ public class RequestSizeLimitFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
             FilterChain chain) throws ServletException, IOException {
         if (request.getContentLengthLong() > MAX_BODY_BYTES) {
-            response.setStatus(413); // 413 = Content Too Large
+            reject(response, 413); // 413 = Content Too Large
             return;
         }
         // Ohne Content-Length (Transfer-Encoding: chunked) liesse sich die Grenze umgehen. Browser schicken
         // bei fetch mit Text-Body immer eine Laenge mit, deshalb werden solche Anfragen abgelehnt.
         if (request.getHeader("Transfer-Encoding") != null) {
-            response.setStatus(411); // 411 = Length Required
+            reject(response, 411); // 411 = Length Required
             return;
         }
         chain.doFilter(request, response);
+    }
+
+    /** Antwortet mit demselben Fehler-JSON wie die Controller. */
+    private static void reject(HttpServletResponse response, int status) throws IOException {
+        response.setStatus(status);
+        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+        response.setCharacterEncoding(StandardCharsets.UTF_8.name());
+        response.getWriter().write(
+                "{\"status\":" + status + ",\"message\":\"" + ApiError.defaultMessage(status) + "\"}");
     }
 }

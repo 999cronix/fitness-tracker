@@ -21,4 +21,7 @@ public interface ExerciseRepository extends JpaRepository<Exercise, Long> {
     /** Kommt die Uebung noch in einem Satz vor? Dann darf sie nicht geloescht werden. */
     @Query("select count(s) > 0 from WorkoutSet s where s.exercise.id = :exerciseId")
     boolean isUsedInWorkouts(Long exerciseId);
+
+    @Query("select count(i) > 0 from PlanItem i where i.exercise.id = :exerciseId")
+    boolean isUsedInPlans(Long exerciseId);
 }
