@@ -167,6 +167,23 @@ Außer `ALLOWED_ORIGINS` gibt es keine Standardwerte. Fehlt eine Variable, start
 
 Die Tests brauchen weder PostgreSQL noch Okta: Sie laufen gegen H2 im Arbeitsspeicher und schicken gefälschte Tokens (`spring-security-test`). Die Werte dafür setzt `build.gradle`.
 
+### Alle Variablen auf Render
+
+Die Werte stehen nur im Render-Dashboard, nie im Repo.
+
+| Variable | Dienst | Geheim |
+|---|---|---|
+| `DB_URL` | Backend | nein, aber nur im Dashboard |
+| `DB_USER` | Backend | ja |
+| `DB_PASSWORD` | Backend | ja |
+| `AUTH_ISSUER_URI` | Backend | nein |
+| `AUTH_AUDIENCE` | Backend | nein |
+| `AUTH_CLIENT_ID` | Backend | nein |
+| `ALLOWED_ORIGINS` | Backend | nein |
+| `VITE_API_URL` | Frontend | nein, steht im ausgelieferten Code |
+| `VITE_OKTA_ISSUER` | Frontend | nein, steht im ausgelieferten Code |
+| `VITE_OKTA_CLIENT_ID` | Frontend | nein, steht im ausgelieferten Code |
+
 ## Starten
 
 Voraussetzung: Java 25, eine PostgreSQL-Datenbank (lokal oder auf Render) und eine Okta-Anwendung.
