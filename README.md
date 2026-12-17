@@ -11,23 +11,42 @@ Nutzer sammeln ihre Daten rund um Fitness in einer App:
 
 Die Daten werden dauerhaft gespeichert und ausgewertet. Mehrere Accounts werden unterstützt.
 
-## Auswertung: Formeln und KI
+## Wie die Empfehlung berechnet wird
 
-| Teil | Aufgabe |
+Die App schlägt für jede Übung Gewicht und Wiederholungen für das nächste Training vor (doppelte Progression). Die Rechnung läuft ohne KI in einer reinen Rechenklasse (`RecommendationCalculator`), ist also nachvollziehbar und per Unit-Test geprüft.
+
+**Welche Sätze zählen**
+
+- Alle Trainings eines Tages gelten als eine Einheit.
+- Markierte Aufwärmsätze zählen nicht. Unmarkierte Sätze unter 65 % des schwersten Satzes zählen ebenfalls nicht.
+- Arbeitsgewicht ist das Gewicht des Satzes mit dem höchsten geschätzten Maximum nach Epley (`Gewicht × (1 + Wiederholungen / 30)`, nur Sätze bis 12 Wiederholungen; gibt es keinen, das schwerste Gewicht). Bewertet werden nur die Sätze mit diesem Gewicht.
+
+**Regeln** (Wiederholungsbereich Standard 8 bis 12, je Übung einstellbar von 1 bis 30)
+
+| Letzte Einheit | Empfehlung |
 |---|---|
-| **Formeln (Backend)** | Tracking und Berechnungen laufen deterministisch im Backend, z. B. Progress, nächstes Trainingsgewicht und Kalorien. Sie sind per Unit-Test prüfbar. |
-| **KI** | Prüft die berechneten Ergebnisse und gibt Hinweise. Grundlage sind Prompts und Wissen (Knowledge), die wir ihr mitgeben. Die KI erklärt die Berechnungen nicht und rechnet nicht selbst. |
+| Alle Sätze an der Obergrenze, in zwei Einheiten in Folge mit demselben Gewicht, höchstens 14 Tage auseinander | Gewicht erhöhen: 2,5 % (Brust, Schultern, Arme, Rumpf, Sonstige) oder 5 % (Beine, Rücken, Ganzkörper), gerundet auf 1,25 kg, mindestens ein Schritt. Ziel ist die Untergrenze |
+| Alle Sätze an der Obergrenze, aber noch nicht bestätigt | Gewicht halten |
+| Alle Sätze im Bereich | Gleiches Gewicht, eine Wiederholung mehr |
+| Ein Satz unter der Untergrenze | Gewicht halten |
+| Zweimal in Folge unter der Untergrenze beim selben Gewicht | Gewicht 5 % senken |
+
+**Pausen** (Tage seit der letzten Einheit dieser Übung): ab 10 Tagen setzt die Steigerung aus. Ab 15 Tagen sinkt das Gewicht um 5 %, ab 29 um 10 %, ab 57 um 15 % und ab 85 um 20 %. Übungen ohne Zusatzgewicht bleiben bei 0 kg. Ohne gespeicherte Arbeitssätze gibt es keine Zahl, nur einen Hinweis.
+
+**Einordnung:** Die Studien stützen die Richtung der Regeln. Die genauen Schwellen und Prozentwerte (zum Beispiel 65 %, 14 Tage, die Pausenstufen) sind Praxis-Heuristiken ohne direkte Studien. Alle Werte stehen gesammelt in `RecommendationSettings`.
+
+**Quellen:** ACSM 2009, Progression Models in Resistance Training (PMID 19204579: Wiederholungsbereiche, 2 bis 10 % mehr Last) · Schoenfeld 2021 (PMID 33671664: Wiederholungsbereiche) · Bosquet 2013 (PMID 23347054) und Grgic 2022 (PMID 36360927: Kraftverlust in Pausen) · Coleman 2024 (PMID 38274324: Trainingspausen)
 
 ## Funktionen
 
 | Bereich | Inhalt | Status |
 |---|---|---|
-| Accounts | Anmeldung mit Okta, jeder Nutzer sieht nur seine eigenen Daten | Umgesetzt (Branch `feature/accounts-datenmodell`) |
-| Trainings | Einheiten mit mehreren Sätzen anlegen, anzeigen, bearbeiten und löschen | Backend umgesetzt, Frontend folgt |
-| Übungskatalog | Standardübungen für alle, eigene Übungen anlegen und löschen | Backend umgesetzt, Frontend folgt |
-| Tracking und Berechnung | Progress, nächste Übung, Kalorien per Formel | geplant |
+| Accounts | Anmeldung mit Okta, jeder Nutzer sieht nur seine eigenen Daten | Umgesetzt |
+| Trainings | Einheiten mit mehreren Sätzen und Aufwärmsätzen anlegen, anzeigen, bearbeiten und löschen | Umgesetzt |
+| Übungskatalog | Standardübungen für alle, eigene Übungen anlegen und löschen, Wiederholungsbereich je Übung | Umgesetzt |
+| Empfehlung | Nächstes Gewicht und Wiederholungen per Formel | Umgesetzt |
+| Fortschritt | Auswertungen und Diagramme | geplant |
 | App-Anbindung | Daten aus Fitness- und Ernährungs-Apps über APIs (z. B. Strava, Whoop, YAZIO), sofern ein Zugang verfügbar ist | geplant |
-| KI-Hinweise | Prüfung der Ergebnisse, Hinweise anhand von Prompts und Knowledge | geplant |
 
 ## Architektur
 
@@ -42,22 +61,25 @@ Der Code ist nach Themen in Pakete aufgeteilt. In jedem Paket nimmt der Controll
 |---|---|
 | `config` | Security (Token-Prüfung, nur Tokens der eigenen Okta-App mit `uid`), CORS, Sicherheits-Header, Grenze für die Body-Größe |
 | `user` | `AppUser`; wird bei der ersten Anfrage mit gültigem Token automatisch angelegt. Erkannt wird der Nutzer an Oktas fester Nutzer-ID (Claim `uid`), nicht an der E-Mail, die sich ändern kann |
-| `exercise` | Übungskatalog |
+| `exercise` | Übungskatalog und eigener Wiederholungsbereich |
+| `recommendation` | Empfehlung für das nächste Training |
 | `workout` | Trainingseinheiten (`Workout`) mit Sätzen (`WorkoutSet`) |
 
 ## Datenmodell
 
     AppUser 1──n Workout 1──n WorkoutSet n──1 Exercise
     AppUser 1──n Exercise   (eigene Übungen; ohne Besitzer = Standardübung)
+    AppUser 1──n ExerciseGoal n──1 Exercise   (eigener Wiederholungsbereich)
 
-Die Tabellen legt Flyway mit den Skripten in `src/main/resources/db/migration` an. Hibernate ändert das Schema nicht selbst, es prüft beim Start nur, ob es zu den Entities passt (`ddl-auto=validate`). Eine Änderung am Datenmodell braucht deshalb immer ein neues Skript (`V3__...sql`); bestehende Skripte werden nie geändert.
+Die Tabellen legt Flyway mit den Skripten in `src/main/resources/db/migration` an. Hibernate ändert das Schema nicht selbst, es prüft beim Start nur, ob es zu den Entities passt (`ddl-auto=validate`). Eine Änderung am Datenmodell braucht deshalb immer ein neues Skript (`V5__...sql`); bestehende Skripte werden nie geändert.
 
 ## API
 
-Jede Anfrage braucht den Header `Authorization: Bearer <Token von Okta>`. Ohne gültiges Token antwortet das Backend mit **401**. Fremde Einheiten und Übungen verhalten sich wie nicht vorhandene (**404**).
+Außer `GET /health` braucht jede Anfrage den Header `Authorization: Bearer <Token von Okta>`. Ohne gültiges Token antwortet das Backend mit **401**. Fremde Einheiten und Übungen verhalten sich wie nicht vorhandene (**404**). Fehler kommen als JSON mit `status`, `message` und `fieldErrors`.
 
 | Methode | Pfad | Antwort |
 |---|---|---|
+| `GET` | `/health` | 200, `{"status":"UP"}` |
 | `GET` | `/workouts` | 200, die neuesten eigenen Einheiten mit Sätzen (höchstens 500) |
 | `POST` | `/workouts` | 201; 400 bei ungültiger Eingabe oder unbekannter Übung; 429 ab 10.000 Einheiten pro Nutzer oder 20.000 insgesamt |
 | `PUT` | `/workouts/{id}` | 200, ersetzt Datum, Notiz und alle Sätze; 404 wenn es nicht die eigene ist |
@@ -65,6 +87,10 @@ Jede Anfrage braucht den Header `Authorization: Bearer <Token von Okta>`. Ohne g
 | `GET` | `/exercises` | 200, Standardübungen und eigene Übungen, alphabetisch |
 | `POST` | `/exercises` | 201; 409 wenn der Name schon vergeben ist (Groß-/Kleinschreibung egal); 429 ab 200 eigenen Übungen |
 | `DELETE` | `/exercises/{id}` | 204; 403 bei Standardübungen; 409 wenn sie noch in einem Training vorkommt |
+| `GET` | `/exercises/{id}/recommendation` | 200, Empfehlung mit `action`, `weightKg`, `targetReps`, `repsMin`, `repsMax`, `reason`, `basedOnDate` |
+| `GET` | `/exercises/{id}/goal` | 200, eigener Wiederholungsbereich oder Standard |
+| `PUT` | `/exercises/{id}/goal` | 200, Body `{"repsMin":1,"repsMax":6}`; 400 außerhalb von 1 bis 30 oder wenn unten nicht kleiner als oben |
+| `DELETE` | `/exercises/{id}/goal` | 204, danach gilt wieder 8 bis 12 |
 
 Beispiel für den Body von `POST` und `PUT /workouts` (die Reihenfolge der Sätze ergibt `setNumber`):
 
@@ -73,6 +99,7 @@ Beispiel für den Body von `POST` und `PUT /workouts` (die Reihenfolge der Sätz
   "date": "2026-12-07",
   "note": "Push-Tag",
   "sets": [
+    { "exerciseId": 1, "weightKg": 40, "reps": 10, "warmup": true },
     { "exerciseId": 1, "weightKg": 60, "reps": 8 },
     { "exerciseId": 1, "weightKg": 62.5, "reps": 6 }
   ]
@@ -113,7 +140,7 @@ Voraussetzung: Java 25, eine PostgreSQL-Datenbank (lokal oder auf Render) und ei
     export AUTH_CLIENT_ID=<client-id-der-okta-app>
     ./gradlew bootRun
 
-Die API läuft dann unter http://localhost:8080. Im Browser direkt aufgerufen antwortet sie mit 401, weil das Token fehlt; das Frontend schickt es mit.
+Die API läuft dann unter http://localhost:8080. Im Browser direkt aufgerufen antwortet sie mit 401, weil das Token fehlt (außer unter `/health`); das Frontend schickt es mit.
 
 Tests: `./gradlew test`
 
